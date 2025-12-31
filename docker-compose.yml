@@ -1,0 +1,99 @@
+# Docker Compose for local development
+# Usage: docker-compose up -d
+
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      # Environment
+      - ENVIRONMENT=${ENVIRONMENT:-development}
+      - DEBUG=${DEBUG:-true}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+
+      # Supabase
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+
+      # AI APIs
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-sonnet-4-5-20250929}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.0-flash-exp}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+
+      # OpenRouter (Phase 3)
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - MODEL_SIMPLE=${MODEL_SIMPLE:-google/gemini-2.0-flash-lite-001}
+      - MODEL_CLASSIFIER=${MODEL_CLASSIFIER:-openai/gpt-4o-mini}
+      - MODEL_REASONING=${MODEL_REASONING:-google/gemini-2.5-flash-preview}
+      - MODEL_TOOLS=${MODEL_TOOLS:-anthropic/claude-sonnet-4}
+
+      # Upstash Redis (Phase 2)
+      - UPSTASH_REDIS_URL=${UPSTASH_REDIS_URL:-}
+      - UPSTASH_REDIS_TOKEN=${UPSTASH_REDIS_TOKEN:-}
+
+      # Upstash Vector (Phase 4 - optional)
+      - UPSTASH_VECTOR_URL=${UPSTASH_VECTOR_URL:-}
+      - UPSTASH_VECTOR_TOKEN=${UPSTASH_VECTOR_TOKEN:-}
+
+      # Upstash QStash (Phase 4)
+      - QSTASH_TOKEN=${QSTASH_TOKEN:-}
+      - QSTASH_CURRENT_SIGNING_KEY=${QSTASH_CURRENT_SIGNING_KEY:-}
+      - QSTASH_NEXT_SIGNING_KEY=${QSTASH_NEXT_SIGNING_KEY:-}
+
+      # Provider selection (for migration-ready architecture)
+      - VECTOR_PROVIDER=${VECTOR_PROVIDER:-upstash}
+      - JOB_PROVIDER=${JOB_PROVIDER:-qstash}
+
+      # Cloudflare R2
+      - R2_ACCOUNT_ID=${R2_ACCOUNT_ID}
+      - R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID}
+      - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY}
+      - R2_BUCKET_NAME=${R2_BUCKET_NAME}
+
+      # JWT
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - JWT_ALGORITHM=${JWT_ALGORITHM:-HS256}
+      - JWT_EXPIRATION_MINUTES=${JWT_EXPIRATION_MINUTES:-10080}
+
+      # URLs
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173}
+      - BACKEND_URL=${BACKEND_URL:-http://localhost:8000}
+      - PROJECT_NAME=${PROJECT_NAME:-ABBA Support Portal}
+
+    volumes:
+      # Mount source code for hot-reload in development
+      - ./app:/app/app:ro
+
+    depends_on:
+      - redis
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  # Local Redis for development (use Upstash in production)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  redis_data:

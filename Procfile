@@ -1,0 +1,1 @@
+web: gunicorn app.main:app -w ${WORKERS:-8} -k uvicorn.workers.UvicornWorker --timeout 300 --bind 0.0.0.0:$PORT --max-requests 1000 --max-requests-jitter 50 --preload --worker-tmp-dir /dev/shm --graceful-timeout 30 --keep-alive 5 --worker-connections 1000

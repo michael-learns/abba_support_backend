@@ -1,0 +1,58 @@
+# Railway Deployment Configuration for ABBA Support Portal Backend
+#
+# This configuration enables:
+# - Docker-based deployment
+# - Multiple replicas for horizontal scaling
+# - Health checks for reliability
+# - Auto-restart on failure
+#
+# See: https://docs.railway.app/reference/railway-toml
+
+[build]
+# Use our custom Dockerfile for building
+builder = "dockerfile"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+# Number of replicas for horizontal scaling
+# Increased to 3 for 50-100 concurrent users (up from 2)
+# Each replica runs 8 Gunicorn workers with Uvicorn
+# Total capacity: 3 replicas × 8 workers × ~15 connections = ~360 concurrent connections
+numReplicas = 3
+
+# Health check configuration
+# Railway will check this endpoint to determine service health
+healthcheckPath = "/health"
+healthcheckTimeout = 5  # Reduced from 10 for faster failure detection
+healthcheckInterval = 10  # Check every 10 seconds
+
+# Restart policy
+# ON_FAILURE: Restart if the process exits with non-zero code
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3  # Reduced from 5 to avoid infinite restart loops
+
+# Start command (overrides Dockerfile CMD if specified)
+# Using Gunicorn with Uvicorn workers for production
+# startCommand = "gunicorn app.main:app -w 2 -k uvicorn.workers.UvicornWorker -b 0.0.0.0:$PORT"
+
+[service]
+# Internal port that the application listens on
+# Railway automatically provisions a PORT environment variable
+internalPort = 8000
+
+# Environment variables can be set in Railway dashboard
+# Required variables:
+# - SUPABASE_URL
+# - SUPABASE_SERVICE_KEY
+# - SUPABASE_ANON_KEY
+# - ANTHROPIC_API_KEY
+# - GOOGLE_API_KEY
+# - R2_* (Cloudflare R2 credentials)
+# - JWT_SECRET_KEY
+#
+# Optional (for scaling features):
+# - OPENROUTER_API_KEY
+# - UPSTASH_REDIS_URL
+# - UPSTASH_REDIS_TOKEN
+# - QSTASH_TOKEN
+# - QSTASH_CURRENT_SIGNING_KEY

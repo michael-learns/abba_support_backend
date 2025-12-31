@@ -1,0 +1,53 @@
+# Document Ingestion Configuration
+# This file defines all document sources for the ABBA Support Portal knowledge base
+# Run: python backend/scripts/ingest_docs.py --config docs/ingestion_config.yaml
+
+# Ingestion Settings
+settings:
+  chunk_size: 300        # Maximum words per chunk (smaller = more precise search)
+  overlap: 30            # Word overlap between chunks
+  batch_size: 50         # Documents per batch for embedding generation
+
+# Document Sources
+# When you add new documentation, add it here and re-run ingestion
+sources:
+  # Product Documentation
+  - path: "../docs/product"
+    type: "product_doc"
+    category: "product"
+    recursive: false       # Don't search subdirectories
+    extensions: [".md", ".txt"]
+    description: "Main product documentation and guides"
+
+  # FAQs
+  # - path: "docs/faqs"
+  #   type: "faq"
+  #   category: "support"
+  #   description: "Frequently asked questions"
+
+  # Tutorials
+  # - path: "docs/tutorials"
+  #   type: "tutorial"
+  #   category: "learning"
+  #   description: "Step-by-step tutorials"
+
+  # API Documentation
+  # - path: "docs/api"
+  #   type: "api_doc"
+  #   category: "technical"
+  #   description: "API reference documentation"
+
+# Future sources - uncomment and add as needed:
+  # - path: "docs/troubleshooting"
+  #   type: "troubleshooting"
+  #   category: "support"
+
+  # - path: "docs/release_notes"
+  #   type: "release_notes"
+  #   category: "updates"
+
+# How to add new documentation:
+# 1. Add your markdown/text files to a docs directory
+# 2. Add a new source entry above
+# 3. Run: cd backend && python scripts/ingest_docs.py --config ../docs/ingestion_config.yaml --clear-existing
+# 4. Test: python scripts/test_vector_search.py
